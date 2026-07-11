@@ -6,7 +6,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8.svg)
 ![MySQL](https://img.shields.io/badge/MySQL-8-blue.svg)
 
-> 📦 **Repositorio:** `alura-challenge-stackquest` · Challenge Back End "Foro Hub" de **Alura Latam** · Programa **Oracle Next Education (ONE)**
+> 📦 **Repositorio:** `alura-challenge-forohub` · Challenge Back End "Foro Hub" de **Alura Latam** · Programa **Oracle Next Education (ONE)**
 
 **StackQuest** es una plataforma de comunidad para desarrolladores con estética retro-gaming: los tópicos son *misiones*, las categorías son *reinos* y ayudar a otros te da *XP* y *medallas*.
 

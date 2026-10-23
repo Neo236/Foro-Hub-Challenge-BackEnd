@@ -33,14 +33,13 @@ public class SecurityFilter extends OncePerRequestFilter {
 
             try {
                 var nombreUsuario = tokenService.getSubject(token);
-                var usuario = usuarioRepository.findByLogin(nombreUsuario);
 
                 // Si el usuario fue eliminado después de emitir el token, no se autentica
-                if (usuario != null) {
+                usuarioRepository.findByLogin(nombreUsuario).ifPresent(usuario -> {
                     var authentication = new UsernamePasswordAuthenticationToken(usuario, null,
                             usuario.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
+                });
             } catch (JWTVerificationException e) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);

@@ -1,74 +1,220 @@
 @import "tailwindcss";
 
+/*
+  StackQuest — "La consola que te habla".
+  El foro se construye con el artefacto mas reconocible del JRPG de 16 bits: la ventana
+  de comando azul-real con marco de hueso. Cartucho SEMANTICO: cada color codifica un
+  concepto de juego (oro = XP/recompensa escaso, esmeralda = resuelta, arcano = accion,
+  brasa = peligro). Los tokens heredados (space, neon, slate) se REDEFINEN en su sitio,
+  asi el JSX existente se remapea a la paleta nueva sin churn.
+*/
 @theme {
-  --color-space-950: #06091a;
-  --color-space-900: #0a0e1a;
-  --color-space-800: #111827;
-  --color-space-700: #1c2439;
-  --color-space-600: #2a3550;
+  /* rampa de tinta (redefinida en su sitio para no tocar el JSX) */
+  --color-space-950: #080c26;
+  --color-space-900: #0b1030;
+  --color-space-800: #182a5c;
+  --color-space-700: #24397a;
+  --color-space-600: #3a4f8f;
 
-  --color-neon-violet: #a78bfa;
-  --color-neon-violet-strong: #8b5cf6;
-  --color-neon-cyan: #22d3ee;
-  --color-neon-green: #4ade80;
-  --color-neon-pink: #f472b6;
-  --color-neon-amber: #fbbf24;
+  /* acentos: los neon heredados remapeados a la paleta de cartucho */
+  --color-neon-violet: #8ab4ff;
+  --color-neon-violet-strong: #3d5ac9;
+  --color-neon-cyan: #8ab4ff;
+  --color-neon-green: #5fd08a;
+  --color-neon-amber: #e8b23a;
 
-  --font-pixel: "Press Start 2P", monospace;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* nombres semanticos nuevos (primitivas y componentes nuevos) */
+  --color-ink-abyss: #0b1030;
+  --color-ink-royal: #182a5c;
+  --color-ink-slot: #0d1024;
+  --color-bone: #f2e9d8;
+  --color-bone-dim: #b7ad91;
+  --color-gold: #e8b23a;
+  --color-gold-deep: #b07d1e;
+  --color-arcane: #8ab4ff;
+  --color-arcane-deep: #3d5ac9;
+  --color-emerald: #5fd08a;
+  --color-ember: #f2705b;
+
+  /* barrido de los defaults de Tailwind hacia la paleta (contraste AA) */
+  --color-slate-100: #f7f1e6;
+  --color-slate-200: #f2e9d8;
+  --color-slate-300: #e6dcc6;
+  --color-slate-400: #b7ad91;
+  --color-slate-500: #b7ad91;
+  --color-slate-600: #b1a789;
+  --color-red-400: #f2705b;
+  --color-red-500: #f2705b;
+  --color-white: #ffffff;
+
+  --font-pixel: "DotGothic16", monospace;
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 }
 
 @layer base {
   body {
-    @apply bg-space-900 text-slate-200 font-sans antialiased;
-    background-image:
-      radial-gradient(ellipse at 20% 0%, rgba(139, 92, 246, 0.12), transparent 50%),
-      radial-gradient(ellipse at 80% 100%, rgba(34, 211, 238, 0.08), transparent 50%);
-    background-attachment: fixed;
+    @apply font-sans antialiased;
+    color: #f2e9d8;
+    background-color: #0b1030;
     min-height: 100vh;
   }
 
+  /* Atmosfera de overworld comprometida y VISIBLE: tilemap tenue + scanline CRT +
+     vineta. Capa fija detras del contenido; las ventanas son opacas, el contraste
+     del texto no se toca. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(242, 233, 216, 0.028) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(242, 233, 216, 0.028) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
+      radial-gradient(130% 90% at 50% -5%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  }
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
   ::selection {
-    @apply bg-neon-violet-strong/60 text-white;
+    background: #3d5ac9;
+    color: #fff;
+  }
+
+  /* Foco = anillo de oro universal. La a11y nunca depende del cursor de menu. */
+  :focus-visible {
+    outline: 2px solid #e8b23a;
+    outline-offset: 2px;
+  }
+
+  @keyframes caret {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
   }
 }
 
 @layer components {
-  /* Panel con borde neón y desenfoque, la unidad visual base de StackQuest */
+  /* La firma: ventana-menu azul-real con marco de hueso biselado (muere el glass).
+     Redefine .panel-neon, asi todas las paginas heredan el cambio sin tocar el JSX. */
   .panel-neon {
-    @apply rounded-xl border border-space-600/80 bg-space-800/60 backdrop-blur-md;
-    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.05), 0 8px 32px rgba(0, 0, 0, 0.35);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    background: #182a5c;
+    border: 1px solid rgba(242, 233, 216, 0.14);
+    border-radius: 2px;
+    box-shadow:
+      0 0 0 2px #0b1030,
+      0 0 0 4px #f2e9d8,
+      0 0 0 6px #0b1030,
+      inset 2px 2px 0 rgba(244, 236, 216, 0.2),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.5),
+      0 5px 0 rgba(0, 0, 0, 0.4);
+    transition: border-color 0.15s ease, transform 0.15s ease;
   }
 
+  /* Estado --select: borde de oro + lift, sin glow. */
   .panel-neon-hover:hover {
-    @apply border-neon-violet/50;
-    box-shadow: 0 0 24px rgba(139, 92, 246, 0.25), 0 8px 32px rgba(0, 0, 0, 0.35);
-    transform: translateY(-2px);
+    border-color: #e8b23a;
+    transform: translateY(-3px);
   }
 
+  /* Boton de comando: relleno arcano, texto hueso, fisica de tecla que se HUNDE. */
   .btn-neon {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold
-      bg-neon-violet-strong text-white transition-all duration-200 cursor-pointer
-      hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
-    box-shadow: 0 0 16px rgba(139, 92, 246, 0.4);
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 font-semibold
+      cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+    background: #3d5ac9;
+    color: #f2e9d8;
+    border: 1px solid rgba(242, 233, 216, 0.25);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  }
+  .btn-neon::before {
+    content: "\25B6" / "";
+    color: #e8b23a;
+    font-size: 0.8em;
+  }
+  .btn-neon:hover { filter: brightness(1.12); }
+  .btn-neon:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
   }
 
+  /* Boton fantasma: keyline de hueso, se llena de arcano tenue + cursor al hover/focus. */
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold
-      border border-space-600 text-slate-300 transition-all duration-200 cursor-pointer
-      hover:border-neon-cyan/60 hover:text-neon-cyan active:scale-95 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 font-semibold
+      cursor-pointer disabled:opacity-50 disabled:pointer-events-none;
+    color: #f2e9d8;
+    border: 1px solid rgba(242, 233, 216, 0.4);
+    background: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
+  .btn-ghost::before {
+    content: "\25B6" / "";
+    color: #e8b23a;
+    opacity: 0;
+    font-size: 0.8em;
+    transition: opacity 0.12s ease;
+  }
+  .btn-ghost:hover, .btn-ghost:focus-visible {
+    background: rgba(138, 180, 255, 0.12);
+    border-color: #8ab4ff;
+  }
+  .btn-ghost:hover::before, .btn-ghost:focus-visible::before { opacity: 1; }
 
+  /* Ranura de consola hundida: bisel inset, foco = marco + caret de oro. */
   .input-quest {
-    @apply w-full rounded-lg border border-space-600 bg-space-900/80 px-4 py-2.5 text-slate-200
-      placeholder-slate-500 outline-none transition-colors duration-200
-      focus:border-neon-violet focus:ring-2 focus:ring-neon-violet/20;
+    @apply w-full rounded-sm px-4 py-2.5 outline-none;
+    background: #0d1024;
+    color: #f2e9d8;
+    border: 1px solid rgba(242, 233, 216, 0.22);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+    caret-color: #e8b23a;
+    transition: border-color 0.15s ease;
+  }
+  .input-quest::placeholder { color: #b7ad91; opacity: 0.7; }
+  .input-quest:focus {
+    border-color: #e8b23a;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5), 0 0 0 2px #e8b23a;
   }
 
+  /* Placa grabada: DotGothic16, sombra 1px dura (sin blur). */
   .title-pixel {
-    @apply font-pixel text-neon-violet;
-    text-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
+    font-family: var(--font-pixel);
+    color: #f2e9d8;
+    letter-spacing: 0.02em;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  /* Micro-etiqueta legible (reemplaza el abuso de pixel a 10px): Fira Sans tracked. */
+  .eyebrow-label {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* Cursor de menu: eco sistemico que unifica hover, active y foco en enlaces de comando. */
+  .cmd { position: relative; }
+  .cmd::before {
+    content: "\25B6" / "";
+    position: absolute;
+    left: -1.05em;
+    color: #e8b23a;
+    opacity: 0;
+  }
+  .cmd:hover::before,
+  .cmd:focus-visible::before,
+  .cmd[aria-current="page"]::before {
+    opacity: 1;
+    animation: caret 1s steps(1) infinite;
+  }
+
+  /* Cursor 'presiona para continuar' del heroe y del 404. */
+  .blink-caret { animation: caret 1s steps(1) infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cmd::before, .blink-caret { animation: none; }
   }
 }

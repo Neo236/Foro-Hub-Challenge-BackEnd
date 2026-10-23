@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Swords, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import Sigil from '../components/Sigil';
 import { useAuth } from '../context/AuthContext';
 
+// La ruta es la fuente de verdad del modo: /registro = alta, /login = ingreso.
 export default function Login() {
   const { login, registrarse } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [esLogin, setEsLogin] = useState(true);
+  const esLogin = location.pathname !== '/registro';
   const [nombre, setNombre] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState(null);
@@ -37,15 +39,22 @@ export default function Login() {
     }
   };
 
+  const alternar = () => {
+    setError(null);
+    navigate(esLogin ? '/registro' : '/login', { replace: true, state: location.state });
+  };
+
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-10">
       <div className="panel-neon p-8">
         <div className="mb-6 text-center">
-          <Swords className="mx-auto mb-3 text-neon-violet" size={32} aria-hidden />
-          <h1 className="title-pixel text-sm leading-relaxed">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center border border-bone/25 bg-ink-abyss/50 text-gold">
+            <Sigil name="sword" size={28} />
+          </span>
+          <h1 className="title-pixel text-base leading-relaxed text-bone">
             {esLogin ? 'Bienvenido de vuelta' : 'Crea tu aventurero'}
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-bone-dim">
             {esLogin
               ? 'Ingresa tus credenciales para continuar la aventura'
               : 'Únete a la comunidad y empieza a ganar XP'}
@@ -54,7 +63,7 @@ export default function Login() {
 
         <form onSubmit={manejarEnvio} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="nombre" className="mb-1.5 block text-xs font-semibold text-slate-400">
+            <label htmlFor="nombre" className="eyebrow-label mb-1.5 block text-[11px] text-bone-dim">
               Usuario / Email
             </label>
             <input
@@ -70,7 +79,7 @@ export default function Login() {
           </div>
 
           <div>
-            <label htmlFor="clave" className="mb-1.5 block text-xs font-semibold text-slate-400">
+            <label htmlFor="clave" className="eyebrow-label mb-1.5 block text-[11px] text-bone-dim">
               Contraseña
             </label>
             <input
@@ -87,7 +96,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400" role="alert">
+            <p className="rounded-sm border border-ember/50 bg-ember/10 px-3 py-2 text-xs text-ember" role="alert">
               {error}
             </p>
           )}
@@ -98,16 +107,9 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-bone-dim">
           {esLogin ? '¿Aún no tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
-          <button
-            type="button"
-            className="font-semibold text-neon-cyan hover:underline cursor-pointer"
-            onClick={() => {
-              setEsLogin(!esLogin);
-              setError(null);
-            }}
-          >
+          <button type="button" className="font-semibold text-arcane hover:underline cursor-pointer" onClick={alternar}>
             {esLogin ? 'Regístrate' : 'Inicia sesión'}
           </button>
         </p>

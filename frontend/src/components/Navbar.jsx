@@ -1,28 +1,47 @@
 import { Link, NavLink } from 'react-router-dom';
-import { Swords, Map, PlusCircle, LogOut, User } from 'lucide-react';
+import { Map, PlusCircle, LogOut, User } from 'lucide-react';
+import Sigil from './Sigil';
 import { useAuth } from '../context/AuthContext';
 import { calcularXp, calcularNivel, progresoNivel } from '../lib/gamificacion';
 
 const enlaceClase = ({ isActive }) =>
-  `flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-    isActive ? 'bg-space-700 text-neon-cyan' : 'text-slate-400 hover:text-slate-200'
+  `flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive ? 'bg-space-700 text-gold' : 'text-bone-dim hover:text-bone'
   }`;
+
+// Medidor EXP segmentado estilo Famicom: relleno de oro enmascarado con muescas.
+export function XpMeter({ valor }) {
+  const pct = Math.max(0, Math.min(1, valor)) * 100;
+  const muescas = 'repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px)';
+  return (
+    <div
+      className="mt-1 h-2.5 border border-bone/40 bg-ink-slot p-[1px]"
+      role="progressbar"
+      aria-label="Progreso de nivel"
+      aria-valuenow={Math.round(pct)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div className="h-full bg-gold" style={{ width: `${pct}%`, WebkitMask: muescas, mask: muescas }} />
+    </div>
+  );
+}
 
 export default function Navbar() {
   const { usuario, logout } = useAuth();
   const xp = usuario ? calcularXp(usuario) : 0;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-space-700/80 bg-space-950/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b-2 border-bone/30 bg-ink-abyss">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2">
-          <Swords className="text-neon-violet" size={22} aria-hidden />
-          <span className="title-pixel text-sm">StackQuest</span>
+        <Link to="/" className="flex items-center gap-2 text-gold">
+          <Sigil name="sword" size={22} />
+          <span className="title-pixel text-sm text-bone">StackQuest</span>
         </Link>
 
         <nav className="flex items-center gap-1" aria-label="Navegación principal">
           <NavLink to="/" className={enlaceClase} end>
-            <Swords size={15} aria-hidden /> Feed
+            <Sigil name="quest" size={14} /> Feed
           </NavLink>
           <NavLink to="/reinos" className={enlaceClase}>
             <Map size={15} aria-hidden /> Reinos
@@ -38,21 +57,14 @@ export default function Navbar() {
           {usuario ? (
             <>
               <Link to="/perfil" className="group flex items-center gap-2" title="Ver perfil">
-                <div className="hidden sm:block w-28">
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                    <span>Nv. {calcularNivel(xp)}</span>
+                <div className="hidden w-28 sm:block">
+                  <div className="flex justify-between font-mono text-[11px] text-bone-dim">
+                    <span className="text-gold">Nv.{calcularNivel(xp)}</span>
                     <span>{xp} XP</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-space-700" role="progressbar"
-                    aria-label="Progreso de nivel" aria-valuenow={Math.round(progresoNivel(xp) * 100)}
-                    aria-valuemin={0} aria-valuemax={100}>
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-neon-violet to-neon-cyan transition-all"
-                      style={{ width: `${progresoNivel(xp) * 100}%` }}
-                    />
-                  </div>
+                  <XpMeter valor={progresoNivel(xp)} />
                 </div>
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neon-violet-strong/30 text-neon-violet group-hover:bg-neon-violet-strong/50 transition-colors">
+                <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-bone/25 bg-arcane-deep/50 text-bone">
                   <User size={16} aria-hidden />
                 </div>
               </Link>

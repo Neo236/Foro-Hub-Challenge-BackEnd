@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Sparkles, Trophy, ChevronLeft, ChevronRight, Map as MapIcon, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Map as MapIcon, X } from 'lucide-react';
+import Sigil from '../components/Sigil';
 import * as api from '../lib/api';
 import { misionDelDia } from '../lib/gamificacion';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +13,34 @@ const FILTROS = [
   { id: 'NO_SOLUCIONADO', texto: 'En progreso' },
   { id: 'SOLUCIONADO', texto: 'Resueltas' },
 ];
+
+// El guía del gremio TIPEA la misión del día (única animación de la página).
+// Bajo prefers-reduced-motion aparece completa; el texto vive entero en el DOM (aria-label).
+function GuiaTipeante({ texto }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      setN(texto.length);
+      return;
+    }
+    setN(0);
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= texto.length) clearInterval(id);
+    }, 26);
+    return () => clearInterval(id);
+  }, [texto]);
+  return (
+    <p className="mt-1 text-[15px] leading-relaxed text-bone">
+      <span aria-hidden="true">{texto.slice(0, n)}</span>
+      {n < texto.length && <span className="text-gold" aria-hidden="true">▌</span>}
+      <span className="sr-only">{texto}</span>
+    </p>
+  );
+}
 
 export default function Home() {
   const { usuario } = useAuth();
@@ -53,16 +82,18 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      {/* Misión diaria */}
+      {/* Misión diaria = ventana de diálogo del gremio: un NPC que te habla */}
       <section
-        className="panel-neon mb-8 flex flex-col gap-2 border-neon-amber/40 p-5 sm:flex-row sm:items-center sm:justify-between"
+        className="panel-neon relative mb-8 flex flex-col gap-3 border-gold/50 p-5 sm:flex-row sm:items-center sm:justify-between"
         aria-label="Misión diaria"
       >
-        <div className="flex items-center gap-3">
-          <Sparkles className="shrink-0 text-neon-amber" size={22} aria-hidden />
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-bone/25 bg-ink-abyss/50 text-gold" aria-hidden>
+            <Sigil name="quest" size={22} />
+          </span>
           <div>
-            <p className="font-pixel text-[10px] uppercase tracking-wider text-neon-amber">Misión diaria</p>
-            <p className="mt-1 text-sm text-slate-300">{misionDelDia()}</p>
+            <p className="title-pixel text-base text-gold">MISIÓN DIARIA</p>
+            <GuiaTipeante texto={misionDelDia()} />
           </div>
         </div>
         {!usuario && (
@@ -70,6 +101,7 @@ export default function Home() {
             Únete a la aventura
           </Link>
         )}
+        <span className="blink-caret pointer-events-none absolute bottom-2 right-3 text-gold" aria-hidden>▼</span>
       </section>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
@@ -77,23 +109,23 @@ export default function Home() {
           {reino && (
             <button
               onClick={() => setSearchParams({})}
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-neon-cyan/50 bg-neon-cyan/10 px-3 py-1 text-xs font-medium text-neon-cyan cursor-pointer hover:bg-neon-cyan/20"
+              className="mb-4 inline-flex items-center gap-2 rounded-sm border border-arcane/50 bg-arcane/10 px-3 py-1 text-xs font-medium text-arcane cursor-pointer hover:bg-arcane/20"
               title="Quitar filtro de reino"
             >
               Reino: {reino} <X size={12} aria-hidden />
             </button>
           )}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="title-pixel text-base">Feed de aventuras</h1>
+            <h1 className="title-pixel text-base text-bone">Feed de aventuras</h1>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
               {FILTROS.map((f) => (
                 <button
                   key={f.id}
                   onClick={() => setFiltro(f.id)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`rounded-sm border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     filtro === f.id
-                      ? 'border-neon-violet bg-neon-violet-strong/25 text-neon-violet'
-                      : 'border-space-600 text-slate-400 hover:border-slate-500'
+                      ? 'border-gold bg-gold/15 text-gold'
+                      : 'border-bone/25 text-bone-dim hover:border-bone/50'
                   }`}
                 >
                   {f.texto}
@@ -103,26 +135,26 @@ export default function Home() {
           </div>
 
           {error && (
-            <div className="panel-neon border-red-500/40 p-5 text-sm text-red-400" role="alert">
+            <div className="panel-neon border-ember/50 p-5 text-sm text-ember" role="alert">
               No se pudo cargar el feed: {error}. ¿Está corriendo el backend?
             </div>
           )}
 
           {cargando && !error && (
-            <p className="animate-pulse py-10 text-center font-mono text-sm text-slate-500">
+            <p className="animate-pulse py-10 text-center font-mono text-sm text-bone-dim">
               Cargando misiones…
             </p>
           )}
 
           {!cargando && !error && topicos.length === 0 && (
-            <div className="panel-neon p-8 text-center text-sm text-slate-400">
+            <div className="panel-neon p-8 text-center text-sm text-bone-dim">
               No hay misiones {filtro !== 'TODAS' ? 'con ese estado ' : ''}todavía.{' '}
               {usuario ? (
-                <Link to="/nueva-mision" className="text-neon-cyan hover:underline">
+                <Link to="/nueva-mision" className="text-arcane hover:underline">
                   ¡Publica la primera!
                 </Link>
               ) : (
-                <Link to="/login" className="text-neon-cyan hover:underline">
+                <Link to="/login" className="text-arcane hover:underline">
                   Inicia sesión y publica la primera.
                 </Link>
               )}
@@ -144,7 +176,7 @@ export default function Home() {
               >
                 <ChevronLeft size={16} aria-hidden /> Anterior
               </button>
-              <span className="font-mono text-slate-400">
+              <span className="font-mono text-bone-dim">
                 {numPagina + 1} / {pagina.totalPages}
               </span>
               <button
@@ -160,32 +192,34 @@ export default function Home() {
 
         <aside className="flex flex-col gap-6">
           <section className="panel-neon p-5" aria-label="Tabla de líderes">
-            <h2 className="mb-4 flex items-center gap-2 font-pixel text-[10px] uppercase text-neon-amber">
-              <Trophy size={14} aria-hidden /> Top aventureros
+            <h2 className="mb-4 flex items-center gap-2 title-pixel text-sm text-gold">
+              <Sigil name="trophy" size={16} /> Top aventureros
             </h2>
             {leaderboard.length === 0 ? (
-              <p className="text-xs text-slate-500">Aún no hay actividad.</p>
+              <p className="text-xs text-bone-dim">Aún no hay actividad.</p>
             ) : (
               <ol className="flex flex-col gap-3">
                 {leaderboard.map(([autor, cantidad], i) => (
                   <li key={autor} className="flex items-center gap-3 text-sm">
-                    <span className={`font-pixel text-[10px] ${i === 0 ? 'text-neon-amber' : 'text-slate-500'}`}>
+                    <span className={`font-mono text-xs font-bold ${i === 0 ? 'text-gold' : 'text-bone-dim'}`}>
                       #{i + 1}
                     </span>
-                    <span className="flex-1 truncate text-slate-300">{autor}</span>
-                    <span className="font-mono text-xs text-neon-cyan">{cantidad} 🗺️</span>
+                    <span className="flex-1 truncate text-bone">{autor}</span>
+                    <span className="flex items-center gap-1 font-mono text-xs text-arcane">
+                      {cantidad} <Sigil name="map" size={12} />
+                    </span>
                   </li>
                 ))}
               </ol>
             )}
-            <p className="mt-3 text-[10px] text-slate-600">Por misiones publicadas en esta página del feed.</p>
+            <p className="mt-3 text-[11px] text-bone-dim">Por misiones publicadas en esta página del feed.</p>
           </section>
 
           <Link to="/reinos" className="panel-neon panel-neon-hover flex items-center gap-3 p-5">
-            <MapIcon className="text-neon-cyan" size={20} aria-hidden />
+            <MapIcon className="text-arcane" size={20} aria-hidden />
             <div>
-              <p className="text-sm font-semibold text-slate-200">Reinos activos</p>
-              <p className="text-xs text-slate-500">Explora las tierras por tecnología</p>
+              <p className="text-sm font-semibold text-bone">Reinos activos</p>
+              <p className="text-xs text-bone-dim">Explora las tierras por tecnología</p>
             </div>
           </Link>
         </aside>

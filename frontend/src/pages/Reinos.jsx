@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Castle, Users, Scroll } from 'lucide-react';
+import { Users, Scroll } from 'lucide-react';
+import Sigil from '../components/Sigil';
 import * as api from '../lib/api';
 
-// Iconos por categoría de reino
-const ICONOS_CATEGORIA = {
-  Backend: '⚙️',
-  Frontend: '🎨',
-  DevOps: '🐳',
-  Cloud: '☁️',
-  Datos: '🗄️',
+// Sigilo pixel-art por categoría de reino (reemplaza los emojis de sistema)
+const SIGILO_CATEGORIA = {
+  Backend: 'gear',
+  Frontend: 'brackets',
+  DevOps: 'whale',
+  Cloud: 'cloud',
+  Datos: 'database',
 };
 
 export default function Reinos() {
@@ -48,20 +49,20 @@ export default function Reinos() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-8">
-        <h1 className="title-pixel mb-2 text-base">Reinos tecnológicos</h1>
-        <p className="text-sm text-slate-400">
+        <h1 className="title-pixel mb-2 text-base text-bone">Reinos tecnológicos</h1>
+        <p className="text-sm text-bone-dim">
           Cada reino agrupa las misiones de un stack. Elige tu territorio y comienza a explorar.
         </p>
       </header>
 
       {error && (
-        <div className="panel-neon border-red-500/40 p-5 text-sm text-red-400" role="alert">
+        <div className="panel-neon border-ember/50 p-5 text-sm text-ember" role="alert">
           No se pudieron cargar los reinos: {error}
         </div>
       )}
 
       {cargando && !error && (
-        <p className="animate-pulse py-10 text-center font-mono text-sm text-slate-500">Desplegando el mapa…</p>
+        <p className="animate-pulse py-10 text-center font-mono text-sm text-bone-dim">Desplegando el mapa…</p>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -75,21 +76,21 @@ export default function Reinos() {
               aria-label={`Reino ${curso.nombre}`}
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-3xl" aria-hidden>
-                  {ICONOS_CATEGORIA[curso.categoria] ?? '🏰'}
+                <span className="flex h-11 w-11 items-center justify-center border border-bone/25 bg-ink-abyss/50 text-gold" aria-hidden>
+                  <Sigil name={SIGILO_CATEGORIA[curso.categoria] ?? 'castle'} size={26} />
                 </span>
-                <span className="rounded-full border border-space-600 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wide text-slate-400">
+                <span className="eyebrow-label rounded-sm border border-bone/25 px-2.5 py-0.5 text-[10px] text-bone-dim">
                   {curso.categoria}
                 </span>
               </div>
-              <h2 className="mb-4 font-semibold text-slate-100">{curso.nombre}</h2>
-              <div className="flex gap-5 text-xs text-slate-400">
+              <h2 className="mb-4 font-semibold text-bone">{curso.nombre}</h2>
+              <div className="flex gap-5 text-xs text-bone-dim">
                 <span className="flex items-center gap-1.5">
-                  <Scroll size={13} className="text-neon-violet" aria-hidden />
+                  <Scroll size={13} className="text-arcane" aria-hidden />
                   {stats?.misiones ?? 0} misiones
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Users size={13} className="text-neon-cyan" aria-hidden />
+                  <Users size={13} className="text-arcane" aria-hidden />
                   {stats?.exploradores.size ?? 0} exploradores
                 </span>
               </div>
@@ -99,8 +100,8 @@ export default function Reinos() {
       </div>
 
       {!cargando && !error && cursos.length === 0 && (
-        <div className="panel-neon flex items-center gap-3 p-8 text-sm text-slate-400">
-          <Castle size={20} className="text-neon-violet" aria-hidden />
+        <div className="panel-neon flex items-center gap-3 p-8 text-sm text-bone-dim">
+          <Sigil name="castle" size={22} className="text-gold" />
           No hay reinos configurados todavía.
         </div>
       )}
